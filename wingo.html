@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Refresh Page Every 10 Seconds</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .content-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2575fc;
+            background-color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .refresh-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .url-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2575fc;
+            word-break: break-all;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .primary-btn {
+            background-color: #2575fc;
+            color: white;
+        }
+        
+        .secondary-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .danger-btn {
+            background-color: #ff4757;
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-frame {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .history {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .history h3 {
+            margin-bottom: 10px;
+            color: #2575fc;
+        }
+        
+        .history-list {
+            list-style-type: none;
+        }
+        
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .status-card {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Auto-Refresh Page</h1>
+        <p class="subtitle">Automatically refreshes content every 10 seconds</p>
+        <div class="status-card">
+            <div class="refresh-info">
+                <h3>Status: <span id="status">Active</span></h3>
+                <p>Next refresh in:</p>
+            </div>
+            <div class="timer" id="timer">10</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="content-section">
+            <h2>Target URL</h2>
+            <div class="url-display">
+                https://elitexevolution.infinityfreeapp.com/history1m.php
+            </div>
+            
+            <div class="controls">
+                <button id="refreshNow" class="primary-btn">Refresh Now</button>
+                <button id="toggleRefresh" class="secondary-btn">Pause Auto-Refresh</button>
+                <button id="changeInterval" class="secondary-btn">Change Interval</button>
+                <button id="resetTimer" class="secondary-btn">Reset Timer</button>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2>Content Preview</h2>
+            <p>The content below will automatically refresh every 10 seconds.</p>
+            
+            <div class="content-frame">
+                <div class="loading" id="loadingIndicator">
+                    Loading content from https://elitexevolution.infinityfreeapp.com/history1m.php...
+                </div>
+                <iframe id="contentFrame" src="https://elitexevolution.infinityfreeapp.com/history1m.php" title="Auto-refreshing content"></iframe>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2>Refresh History</h2>
+            <div class="history">
+                <h3>Recent Refreshes</h3>
+                <ul class="history-list" id="historyList">
+                    <!-- History items will be added here dynamically -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Auto-Refresh Page &copy; 2023 | Refreshes every 10 seconds</p>
+    </footer>
+
+    <script>
+        // Configuration
+        const refreshUrl = "https://elitexevolution.infinityfreeapp.com/history1m.php";
+        let refreshInterval = 10; // seconds
+        let timerValue = refreshInterval;
+        let refreshActive = true;
+        let refreshIntervalId = null;
+        let timerIntervalId = null;
+        let refreshHistory = [];
+        
+        // DOM Elements
+        const timerElement = document.getElementById('timer');
+        const statusElement = document.getElementById('status');
+        const contentFrame = document.getElementById('contentFrame');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const historyList = document.getElementById('historyList');
+        
+        // Button elements
+        const refreshNowBtn = document.getElementById('refreshNow');
+        const toggleRefreshBtn = document.getElementById('toggleRefresh');
+        const changeIntervalBtn = document.getElementById('changeInterval');
+        const resetTimerBtn = document.getElementById('resetTimer');
+        
+        // Initialize the auto-refresh
+        function initAutoRefresh() {
+            startTimer();
+            startRefreshCycle();
+            logRefresh("Page loaded and auto-refresh started");
+        }
+        
+        // Start the countdown timer
+        function startTimer() {
+            timerValue = refreshInterval;
+            updateTimerDisplay();
+            
+            if (timerIntervalId) clearInterval(timerIntervalId);
+            
+            timerIntervalId = setInterval(() => {
+                timerValue--;
+                updateTimerDisplay();
+                
+                if (timerValue <= 0) {
+                    timerValue = refreshInterval;
+                }
+            }, 1000);
+        }
+        
+        // Update the timer display
+        function updateTimerDisplay() {
+            timerElement.textContent = timerValue;
+        }
+        
+        // Start the refresh cycle
+        function startRefreshCycle() {
+            if (refreshIntervalId) clearInterval(refreshIntervalId);
+            
+            refreshIntervalId = setInterval(() => {
+                if (refreshActive) {
+                    refreshContent();
+                }
+            }, refreshInterval * 1000);
+        }
+        
+        // Refresh the content
+        function refreshContent() {
+            logRefresh("Auto-refresh triggered");
+            
+            // Show loading indicator
+            contentFrame.style.display = 'none';
+            loadingIndicator.style.display = 'flex';
+            
+            // Force refresh the iframe by updating its src
+            // Adding a timestamp parameter to bypass cache
+            const timestamp = new Date().getTime();
+            contentFrame.src = refreshUrl + (refreshUrl.includes('?') ? '&' : '?') + 't=' + timestamp;
+            
+            // Hide loading indicator after a short delay
+            setTimeout(() => {
+                loadingIndicator.style.display = 'none';
+                contentFrame.style.display = 'block';
+            }, 1000);
+            
+            // Reset the timer
+            timerValue = refreshInterval;
+            updateTimerDisplay();
+        }
+        
+        // Log refresh to history
+        function logRefresh(message) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const dateString = now.toLocaleDateString();
+            
+            const historyItem = {
+                timestamp: now,
+                time: timeString,
+                date: dateString,
+                message: message
+            };
+            
+            refreshHistory.unshift(historyItem);
+            
+            // Keep only last 5 items
+            if (refreshHistory.length > 5) {
+                refreshHistory = refreshHistory.slice(0, 5);
+            }
+            
+            updateHistoryDisplay();
+        }
+        
+        // Update the history display
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            refreshHistory.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.className = 'history-item';
+                listItem.innerHTML = `<strong>${item.time}</strong> (${item.date}) - ${item.message}`;
+                historyList.appendChild(listItem);
+            });
+        }
+        
+        // Toggle auto-refresh on/off
+        function toggleRefresh() {
+            refreshActive = !refreshActive;
+            
+            if (refreshActive) {
+                statusElement.textContent = 'Active';
+                toggleRefreshBtn.textContent = 'Pause Auto-Refresh';
+                toggleRefreshBtn.classList.remove('primary-btn');
+                toggleRefreshBtn.classList.add('secondary-btn');
+                logRefresh("Auto-refresh resumed");
+                startTimer();
+            } else {
+                statusElement.textContent = 'Paused';
+                toggleRefreshBtn.textContent = 'Resume Auto-Refresh';
+                toggleRefreshBtn.classList.remove('secondary-btn');
+                toggleRefreshBtn.classList.add('primary-btn');
+                logRefresh("Auto-refresh paused");
+                clearInterval(timerIntervalId);
+                timerElement.textContent = '--';
+            }
+        }
+        
+        // Change the refresh interval
+        function changeInterval() {
+            const newInterval = prompt('Enter new refresh interval in seconds (minimum 5 seconds):', refreshInterval);
+            
+            if (newInterval && !isNaN(newInterval) && parseInt(newInterval) >= 5) {
+                refreshInterval = parseInt(newInterval);
+                timerValue = refreshInterval;
+                
+                if (refreshActive) {
+                    startTimer();
+                    startRefreshCycle();
+                }
+                
+                logRefresh(`Refresh interval changed to ${refreshInterval} seconds`);
+                alert(`Refresh interval changed to ${refreshInterval} seconds`);
+            } else if (newInterval) {
+                alert('Please enter a valid number (minimum 5 seconds)');
+            }
+        }
+        
+        // Reset the timer
+        function resetTimer() {
+            if (refreshActive) {
+                timerValue = refreshInterval;
+                updateTimerDisplay();
+                logRefresh("Timer reset");
+            } else {
+                alert("Auto-refresh is currently paused. Resume it first.");
+            }
+        }
+        
+        // Event Listeners
+        refreshNowBtn.addEventListener('click', () => {
+            refreshContent();
+            logRefresh("Manual refresh triggered");
+        });
+        
+        toggleRefreshBtn.addEventListener('click', toggleRefresh);
+        
+        changeIntervalBtn.addEventListener('click', changeInterval);
+        
+        resetTimerBtn.addEventListener('click', resetTimer);
+        
+        // When iframe loads, hide loading indicator
+        contentFrame.addEventListener('load', () => {
+            loadingIndicator.style.display = 'none';
+            contentFrame.style.display = 'block';
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initAutoRefresh);
+        
+        // Show a notification when the page is about to refresh
+        window.addEventListener('beforeunload', () => {
+            // This is just for demo purposes - in real implementation
+            // you might want to handle this differently
+            console.log('Page is refreshing...');
+        });
+    </script>
+</body>
+</html>
